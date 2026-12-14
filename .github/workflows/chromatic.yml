@@ -14,8 +14,6 @@ permissions:
 
 jobs:
   chromatic:
-    # Named for the required check it satisfies; Chromatic's own status on the commit reports the
-    # result of the upload.
     name: Run Chromatic (Storybook)
     # A branch of this repository is already built on push, so only a fork's pull request is built
     # as one.
@@ -123,7 +121,7 @@ jobs:
         run: |
           # Said plainly, rather than left to the CLI's invalid-options error.
           if [[ -z "$CHROMATIC_PROJECT_TOKEN" ]]; then
-            echo "::error::The CHROMATIC_STORYBOOK_PROJECT_TOKEN repository secret is not set."
+            echo "::error::The CHROMATIC_STORYBOOK_PROJECT_TOKEN secret is not set."
             exit 1
           fi
           args=(
