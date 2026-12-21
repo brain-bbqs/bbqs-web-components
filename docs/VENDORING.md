@@ -60,8 +60,9 @@
 
 7. **Storybook and Chromatic per package, not per app.** The ui package's stories are the visual
    contract for the shell; the apps' Chromatic runs then only need to cover what is theirs.
-   `chromatic.yml` builds the stories without a token and `chromatic-publish.yml` uploads them with
-   the `CHROMATIC_STORYBOOK_PROJECT_TOKEN` secret, so a pull request from a fork gets them too.
+   `chromatic.yml` builds the stories without a token and uploads this repository's own commits
+   from a second job that holds the `CHROMATIC_STORYBOOK_PROJECT_TOKEN` secret; `chromatic-publish.yml`
+   uploads a fork's pull request or Dependabot's branch with it, since their runs get no token.
 
 8. **Security guidance stays with the code that stores credentials.** The apps' `SECURITY.md`
    documents the clear-text-storage trade-off; `createArchiveSettingsStore` carries the same
