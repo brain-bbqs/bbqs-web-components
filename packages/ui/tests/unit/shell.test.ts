@@ -7,6 +7,7 @@ import {
   buildPageFooter,
   buildSegmented,
   buildThemeToggle,
+  type FooterBrand,
 } from "../../src/shell.js";
 import { buildWhatsNew } from "../../src/whatsNew.js";
 import { fragment } from "./fragments.js";
@@ -150,6 +151,38 @@ describe("buildPageFooter", () => {
     expect(link.className).toBe("footer-brand-link captioned");
     expect(link.querySelector("img")?.alt).toBe("");
     expect(link.querySelector(".footer-brand-name")?.textContent).toBe("Lab");
+  });
+
+  describe("one mark's own size and fade", () => {
+    const LAB: FooterBrand = { href: "https://lab.test", label: "Lab", logoSrc: "/lab.png" };
+    const brandLinks = (...brands: FooterBrand[]) =>
+      Array.from(
+        buildPageFooter({ repoUrl: "https://r", brands }).querySelectorAll<HTMLAnchorElement>(".footer-brand-link"),
+      );
+    /** The declarations on a link's own style attribute. */
+    const own = (link: HTMLAnchorElement) =>
+      Object.fromEntries(Array.from(link.style, (name) => [name, link.style.getPropertyValue(name)]));
+
+    it("sets a plain mark's height on its link", () => {
+      const [link] = brandLinks({ ...LAB, height: "2.5rem" });
+      expect(own(link)).toEqual({ "--footer-brand-height": "2.5rem" });
+    });
+
+    it("sets a captioned mark's height through the knob a captioned mark reads", () => {
+      const [link] = brandLinks({ ...LAB, caption: "Lab", height: "3rem" });
+      expect(own(link)).toEqual({ "--footer-brand-captioned-height": "3rem" });
+    });
+
+    it("sets the opacity, zero included", () => {
+      const [faint, gone] = brandLinks({ ...LAB, opacity: 0.6 }, { ...LAB, opacity: 0 });
+      expect(own(faint)).toEqual({ "--footer-brand-opacity": "0.6" });
+      expect(own(gone)).toEqual({ "--footer-brand-opacity": "0" });
+    });
+
+    it("leaves the marks beside it, and a mark with neither option, without a style attribute", () => {
+      const links = brandLinks(LAB, { ...LAB, height: "2rem", opacity: 0.5 }, { ...LAB, caption: "Lab" });
+      expect(links.map((link) => link.hasAttribute("style"))).toEqual([false, true, false]);
+    });
   });
 });
 

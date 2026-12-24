@@ -99,6 +99,13 @@ export interface FooterBrand {
   logoSrc: string | { onLight: string; onDark: string };
   /** A name set under a wordless mark (the Talmo Lab flask). */
   caption?: string;
+  /** This mark's artwork height, a CSS length such as "2.5rem". Defaults to the knob every mark of
+   * its kind reads: `--footer-brand-captioned-height` with a caption, `--footer-brand-height`
+   * without. A wide wordmark wants a smaller one. */
+  height?: string;
+  /** This mark's opacity, 0 to 1. Defaults to `--footer-brand-opacity`. Pale artwork wants a
+   * higher one, to sit at the same weight as its neighbors. */
+  opacity?: number;
 }
 
 export interface PageFooterOptions {
@@ -191,6 +198,12 @@ function buildBrand(brand: FooterBrand): HTMLAnchorElement {
     link.append(light, dark);
   }
   if (brand.caption) link.append(h("span", "footer-brand-name", brand.caption));
+  // On the link, where the opacity is read and the image inherits its height from, so each changes
+  // this mark alone whatever the app sets on its :root.
+  if (brand.height) {
+    link.style.setProperty(brand.caption ? "--footer-brand-captioned-height" : "--footer-brand-height", brand.height);
+  }
+  if (brand.opacity !== undefined) link.style.setProperty("--footer-brand-opacity", String(brand.opacity));
   return link;
 }
 
