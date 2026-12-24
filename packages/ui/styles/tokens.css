@@ -19,6 +19,10 @@
      --button-primary-disabled   a disabled .primary button's fill   var(--muted)
      --footer-bar-padding    the fixed footer bar's padding          0 0.5rem 0.15rem 0.35rem
      --footer-brand-height   an uncaptioned footer brand mark        5rem
+     --footer-brand-captioned-height   a captioned one's artwork     2.75rem
+     --footer-brand-opacity  every footer mark's opacity             0.312
+     --footer-brands-gap     the space between the marks             0.9rem
+     --footer-brands-max-width   the marks' width before they wrap   16rem
      --whats-new-code-bg     a code span's fill in What's New        var(--accent-soft) */
 :root {
   --bg: #f6f7fb;

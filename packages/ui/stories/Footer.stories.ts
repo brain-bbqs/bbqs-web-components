@@ -1,24 +1,38 @@
-import { buildPageFooter, renderVersion } from "@brain-bbqs/ui";
+import { buildPageFooter, renderVersion, type FooterBrand } from "@brain-bbqs/ui";
 import { withTheme } from "./utils.js";
 
 declare const __APP_VERSION__: string;
 
-const mark = (fill: string) =>
+const mark = (fill: string, width = 64) =>
   "data:image/svg+xml," +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="${fill}"/></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 64"><rect width="${width}" height="64" rx="12" fill="${fill}"/></svg>`,
   );
 
-const TALMO_LAB = {
+const TALMO_LAB: FooterBrand = {
   href: "https://talmolab.org/",
   label: "Talmo Lab",
   logoSrc: { onLight: mark("#1c2333"), onDark: mark("#ffffff") },
   caption: "Talmo Lab",
 };
-const CON = {
+const CON: FooterBrand = {
   href: "https://centerforopenneuroscience.org",
   label: "Center for Open Neuroscience",
   logoSrc: mark("#4f46e5"),
+};
+/** A wordmark four times as wide as it is tall, which at its neighbors' height would dwarf them. */
+const WIDE_WORDMARK: FooterBrand = {
+  href: "https://example.org/institute",
+  label: "Example Institute",
+  logoSrc: mark("#0e7490", 256),
+  height: "2rem",
+};
+/** Pale artwork, which at the shared opacity would all but vanish in the light theme. */
+const PALE_MARK: FooterBrand = {
+  href: "https://example.org/center",
+  label: "Example Center",
+  logoSrc: mark("#a5b4fc"),
+  opacity: 0.6,
 };
 
 /** A lone CON mark at the default 5rem, the way bbqs-uploader and the template draw theirs. */
@@ -37,7 +51,7 @@ function buildEncodingHelperFooter(): HTMLElement {
   return footer;
 }
 
-function buildFooter(withExtras: boolean): HTMLElement {
+function buildFooter(withExtras: boolean, brands = [TALMO_LAB, CON]): HTMLElement {
   const clear = document.createElement("button");
   clear.type = "button";
   clear.className = "footer-button-link";
@@ -45,7 +59,7 @@ function buildFooter(withExtras: boolean): HTMLElement {
   const footer = buildPageFooter({
     repoUrl: "https://github.com/brain-bbqs/companion-app",
     versionRowExtras: withExtras ? [clear] : [],
-    brands: [TALMO_LAB, CON],
+    brands,
   });
   // clip-extractor's pair height; the default 5rem is for a lone mark.
   footer.style.setProperty("--footer-brand-height", "4rem");
@@ -77,6 +91,19 @@ export const WithCacheControl = {
 export const SingleMark = {
   name: "One mark (bbqs-uploader, template)",
   render: () => withTheme("light", () => buildSingleMarkFooter()),
+};
+
+export const FourMarksLight = {
+  name: "Four marks, two with their own height or opacity (light)",
+  // Above the 1400px breakpoint, so the snapshot shows the row wrapped toward its corner. The dark
+  // story keeps Chromatic's own narrower width, where the row is one centered line.
+  parameters: { chromatic: { modes: { wide: { viewport: 1440 } } } },
+  render: () => withTheme("light", () => buildFooter(false, [TALMO_LAB, CON, WIDE_WORDMARK, PALE_MARK])),
+};
+
+export const FourMarksDark = {
+  name: "Four marks, two with their own height or opacity (dark)",
+  render: () => withTheme("dark", () => buildFooter(false, [TALMO_LAB, CON, WIDE_WORDMARK, PALE_MARK])),
 };
 
 export const EncodingHelperSizes = {

@@ -343,18 +343,27 @@
 }
 /* Supporting-institution marks. Bottom-aligned so a name set under a wordless mark lands on the
    same line as a wordmark baked into the bottom of the logo beside it. Fading the whole link
-   rather than just the image keeps that name at the same weight as the baked-in one. */
+   rather than just the image keeps that name at the same weight as the baked-in one.
+
+   Any number of them: the row wraps, toward its corner, at a width that stays clear of the default
+   860px page column down to 1401px, where 270px is free beside it. A pair (at most 206px in the
+   apps today) keeps to one line. */
 .footer-brands {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
-  gap: 0.9rem;
+  justify-content: flex-end;
+  gap: var(--footer-brands-gap, 0.9rem);
+  max-width: var(--footer-brands-max-width, 16rem);
 }
+/* The fade and the two heights below inherit, so setting one on a single link changes that mark
+   alone (buildPageFooter's per-brand height and opacity do exactly that). */
 .footer-brand-link {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1px;
-  opacity: 0.312;
+  opacity: var(--footer-brand-opacity, 0.312);
   text-decoration: none;
 }
 /* 5rem for a lone mark (bbqs-uploader, the template); an app with a captioned mark beside it sets
@@ -366,7 +375,7 @@
 }
 /* Mark plus name, stacked, sized so the pair totals the 60px of a plain mark beside it. */
 .footer-brand-link.captioned .footer-brand-logo {
-  height: 2.75rem;
+  height: var(--footer-brand-captioned-height, 2.75rem);
 }
 .footer-brand-name {
   color: var(--text);
@@ -417,5 +426,9 @@
   }
   .footer-left {
     align-items: center;
+  }
+  .footer-brands {
+    justify-content: center;
+    max-width: none;
   }
 }
