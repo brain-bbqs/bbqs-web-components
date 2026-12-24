@@ -1,5 +1,11 @@
 # @brain-bbqs/config
 
+## 0.2.3
+
+### Patch Changes
+
+- 7a60a1a: Accepts TypeScript 6 as well as 5: the peer range of `typescript` is now `^5.6.0 || ^6.0.0`.
+
 ## 0.2.2
 
 ### Patch Changes
