@@ -32,7 +32,7 @@ configs/
   tsconfig.build.json  project references that build every dist/ in dependency order
   eslint.config.js, prettier.config.js, vitest.config.ts   the root runs of each tool
 .changeset/            pending version bumps (see below)
-skills/                agent skills the apps install with APM (see below)
+skills/                agent skills for the apps (see below)
 ```
 
 The root configs live under `configs/`, as in the apps, and the npm scripts pass them with
@@ -47,7 +47,7 @@ package's `dist/` from its `tsconfig.build.json`, typing cross-package imports f
 ## Agent skills
 
 The apps' agent skills live under `skills/`, one [APM](https://github.com/microsoft/apm) package per skill, as in [con/skills](https://github.com/con/skills).
-Most of them are for every app to install; `find-reusable-components` compares the apps with each other and is mostly run from here:
+Most of them are for every app to install; `find-reusable-components` compares the apps with each other and is mostly run from here, by asking an agent to follow its `SKILL.md`:
 
 | Skill                                                                  | What it covers                                                                          |
 | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -56,7 +56,7 @@ Most of them are for every app to install; `find-reusable-components` compares t
 | [`reuse-license-setup`](skills/reuse-license-setup/SKILL.md)           | REUSE compliance: `REUSE.toml`, `LICENSES/`, the root `LICENSE` and the pre-commit hook |
 | [`visual-snapshots`](skills/visual-snapshots/SKILL.md)                 | Deterministic Chromatic snapshots and the `?test` live injections that reach a state    |
 
-An app installs each one pinned to a reviewed commit, and commits only `apm.yml` and `apm.lock.yaml`, never the installed copies:
+An app installs the ones it needs, each pinned to a reviewed commit, and commits only `apm.yml` and `apm.lock.yaml`, never the installed copies:
 
 ```sh
 apm install brain-bbqs/bbqs-web-components/skills/frontend-security#<full-commit-SHA>
