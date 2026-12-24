@@ -1,5 +1,4 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { expectNoHorizontalOverflow, forEachViewport } from "@brain-bbqs/test-utils/playwright";
 import { openStory } from "./stories.js";
 
 interface WhatsNewPage {
@@ -7,8 +6,7 @@ interface WhatsNewPage {
   dialog: Locator;
 }
 
-/** Opens the modal from its footer link, rather than through a story whose play function does it, so
- * nothing here races that function. */
+/** Opens the modal from its footer link, rather than through a story whose play function does it. */
 async function openWhatsNew(page: Page): Promise<WhatsNewPage> {
   await openStory(page, "shell-what-s-new--footer-link");
   const link = page.getByRole("button", { name: "What's New" });
@@ -53,10 +51,5 @@ test.describe("What's New", () => {
     await showMore.click();
     await expect(versions).toHaveCount(5);
     await expect(showMore).toBeHidden();
-  });
-
-  forEachViewport(test, "does not scroll the page sideways while open", async ({ page }) => {
-    await openWhatsNew(page);
-    await expectNoHorizontalOverflow(page);
   });
 });

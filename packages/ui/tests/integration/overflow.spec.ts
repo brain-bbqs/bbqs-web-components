@@ -7,7 +7,7 @@ interface StoryIndex {
 }
 
 // Every story is found through the Storybook's own index, so a new one is covered as it is added.
-// The index is read inside the test because the server is not up yet while tests are collected.
+// The index is read inside the test because listing the tests (`--list`, an editor) starts no server.
 forEachViewport(test, "No story scrolls sideways", async ({ page }) => {
   // One page load per story adds up.
   test.slow();

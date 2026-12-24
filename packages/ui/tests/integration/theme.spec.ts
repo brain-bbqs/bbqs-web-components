@@ -25,5 +25,10 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(html).toHaveAttribute("data-theme", "light");
     await expect(moon).toBeVisible();
     await expect(sun).toBeHidden();
+
+    // With no choice made yet, as on a first visit, the OS decides.
+    await html.evaluate((root) => root.removeAttribute("data-theme"));
+    await expect(colorScheme === "dark" ? sun : moon).toBeVisible();
+    await expect(colorScheme === "dark" ? moon : sun).toBeHidden();
   });
 }
