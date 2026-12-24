@@ -1,6 +1,6 @@
 {
   "name": "@brain-bbqs/config",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Shared ESLint, Prettier, TypeScript, Vite, Vitest, Playwright and Storybook configuration for the BBQS companion web apps.",
   "license": "MIT",
   "type": "module",
