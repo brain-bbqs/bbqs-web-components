@@ -46,13 +46,15 @@ package's `dist/` from its `tsconfig.build.json`, typing cross-package imports f
 
 ## Agent skills
 
-The agent skills every app uses live under `skills/`, one [APM](https://github.com/microsoft/apm) package per skill, as in [con/skills](https://github.com/con/skills):
+The apps' agent skills live under `skills/`, one [APM](https://github.com/microsoft/apm) package per skill, as in [con/skills](https://github.com/con/skills).
+Most of them are for every app to install; `find-reusable-components` compares the apps with each other and is mostly run from here:
 
-| Skill                                                        | What it covers                                                                          |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| [`frontend-security`](skills/frontend-security/SKILL.md)     | The XSS surface, client-side token storage and CodeQL "clear text storage" alerts       |
-| [`reuse-license-setup`](skills/reuse-license-setup/SKILL.md) | REUSE compliance: `REUSE.toml`, `LICENSES/`, the root `LICENSE` and the pre-commit hook |
-| [`visual-snapshots`](skills/visual-snapshots/SKILL.md)       | Deterministic Chromatic snapshots and the `?test` live injections that reach a state    |
+| Skill                                                                  | What it covers                                                                          |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [`find-reusable-components`](skills/find-reusable-components/SKILL.md) | What the apps carry more than once, or still carry although a package offers it         |
+| [`frontend-security`](skills/frontend-security/SKILL.md)               | The XSS surface, client-side token storage and CodeQL "clear text storage" alerts       |
+| [`reuse-license-setup`](skills/reuse-license-setup/SKILL.md)           | REUSE compliance: `REUSE.toml`, `LICENSES/`, the root `LICENSE` and the pre-commit hook |
+| [`visual-snapshots`](skills/visual-snapshots/SKILL.md)                 | Deterministic Chromatic snapshots and the `?test` live injections that reach a state    |
 
 An app installs each one pinned to a reviewed commit, and commits only `apm.yml` and `apm.lock.yaml`, never the installed copies:
 
