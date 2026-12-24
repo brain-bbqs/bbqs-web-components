@@ -95,6 +95,9 @@ export const SingleMark = {
 
 export const FourMarksLight = {
   name: "Four marks, two with their own height or opacity (light)",
+  // Above the 1400px breakpoint, so the snapshot shows the row wrapped toward its corner. The dark
+  // story keeps Chromatic's own narrower width, where the row is one centered line.
+  parameters: { chromatic: { modes: { wide: { viewport: 1440 } } } },
   render: () => withTheme("light", () => buildFooter(false, [TALMO_LAB, CON, WIDE_WORDMARK, PALE_MARK])),
 };
 

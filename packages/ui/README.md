@@ -109,24 +109,31 @@ The footer takes any number of supporting-institution marks, in order. Add one b
 
 ```ts
 import { buildPageFooter } from "@brain-bbqs/ui";
+import logoA from "./assets/a.png";
+import logoB from "./assets/b.svg";
+import logoBOnDark from "./assets/b-on-dark.svg";
+import logoC from "./assets/c.svg";
 
 buildPageFooter({
   repoUrl: "https://github.com/brain-bbqs/APP",
   brands: [
     // A logo that carries its own name.
-    { href: "https://a.example", label: "Institute A", logoSrc: "/src/assets/a.png" },
+    { href: "https://a.example", label: "Institute A", logoSrc: logoA },
     // A wordless one: a name set under it, and a file for each theme.
     {
       href: "https://b.example",
       label: "Lab B",
-      logoSrc: { onLight: "/src/assets/b.svg", onDark: "/src/assets/b-on-dark.svg" },
+      logoSrc: { onLight: logoB, onDark: logoBOnDark },
       caption: "Lab B",
     },
     // A wide, pale wordmark, sized and faded on its own.
-    { href: "https://c.example", label: "Center C", logoSrc: "/src/assets/c.svg", height: "2rem", opacity: 0.5 },
+    { href: "https://c.example", label: "Center C", logoSrc: logoC, height: "2rem", opacity: 0.5 },
   ],
 });
 ```
+
+Import each file, as here, rather than naming its path in a string: Vite rewrites an import to the
+built file's URL, but leaves a string alone, so the built app would ask for a file it does not have.
 
 `height` and `opacity` set `--footer-brand-height` (`--footer-brand-captioned-height` with a caption)
 and `--footer-brand-opacity` on that link alone. With the pasted fragment, give the link a class of
@@ -139,12 +146,17 @@ the app's own and set them there:
 }
 ```
 
+An app's own rules on `.footer-brand-link.captioned`, such as clip-extractor's Talmo Lab lockup,
+override these knobs on every captioned mark. Scope such rules to a class on the one link they are
+for before sizing or fading another captioned mark.
+
 A wide wordmark wants a smaller height, since one mark on its own does not wrap: 2rem draws a 4:1
 logo 8rem wide. Above 1400px, where the bar is fixed, the row wraps at `--footer-brands-max-width`:
 its 16rem fits beside the default 860px page column, and an app with a wider column sets a smaller
-one before adding a third mark. From 1400px down the bar is in the page's flow, and the row is
-centered and may take the full width. An app that unfixes its bar at a wider width than that repeats
-`.footer-brands { justify-content: center; max-width: none; }` in its own media query.
+one before adding a third mark (13rem for clip-extractor's 960px). From 1400px down the bar is in
+the page's flow, and the row is centered and may take the full width. An app that unfixes its bar at
+a wider width than that repeats `.footer-brands { justify-content: center; max-width: none; }` in its
+own media query.
 
 ## Behaviour
 
