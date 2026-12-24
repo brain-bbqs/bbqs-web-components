@@ -9,7 +9,15 @@
     "types": ["node", "vite/client"],
     "rootDir": "../.."
   },
-  "include": ["src", "tests", "stories", "storybook", "vitest.config.ts", "../../configs/aliases.ts"],
+  "include": [
+    "src",
+    "tests",
+    "stories",
+    "storybook",
+    "vitest.config.ts",
+    "playwright.config.ts",
+    "../../configs/aliases.ts"
+  ],
   "references": [
     {
       "path": "../utils"

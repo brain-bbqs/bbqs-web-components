@@ -31,6 +31,7 @@
     "build": "tsc -b tsconfig.build.json",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:integration": "playwright test --config playwright.config.ts",
     "typecheck": "tsc -p tsconfig.json",
     "storybook": "storybook dev -p 6006 --config-dir storybook",
     "build-storybook": "storybook build --config-dir storybook"
