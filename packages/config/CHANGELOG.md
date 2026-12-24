@@ -1,5 +1,11 @@
 # @brain-bbqs/config
 
+## 0.2.2
+
+### Patch Changes
+
+- 680cf7b: Accepts Storybook 11 as well as 10: the peer range of `@storybook/html-vite` is now `^10.0.0 || ^11.0.0`.
+
 ## 0.2.1
 
 ### Patch Changes
