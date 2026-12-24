@@ -53,8 +53,9 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: false
 
-  # The Playwright helpers in @brain-bbqs/test-utils are exercised in a real browser, apart from the
-  # quality job so a slow browser run never blocks the fast gates.
+  # The Playwright helpers in @brain-bbqs/test-utils and the components in @brain-bbqs/ui (served from
+  # its built Storybook) are exercised in a real browser, apart from the quality job so a slow browser
+  # run never blocks the fast gates.
   integration:
     runs-on: ubuntu-latest
     steps:
