@@ -2,7 +2,7 @@ export { VIEWPORTS, expectNoHorizontalOverflow, type Viewport } from "./layout.j
 export { seedTheme, type SeedThemeOptions } from "./theme.js";
 export {
   seedSignedIn,
-  stubAdminCheck,
+  stubTaskForceCheck,
   stubIdentity,
   stubDraftMetadata,
   stubIncomingDandisets,

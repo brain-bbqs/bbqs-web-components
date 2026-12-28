@@ -10,7 +10,7 @@ npm install @brain-bbqs/ember-client
 
 | Export                                                                      | Was                                                 |
 | --------------------------------------------------------------------------- | --------------------------------------------------- |
-| `EMBER_INSTANCE`, `ADMIN_CHECK_BASE_URL`, `DandiInstance`                   | `lib/instances.ts`                                  |
+| `EMBER_INSTANCE`, `TASK_FORCE_URL`, `DandiInstance`                         | `lib/instances.ts`                                  |
 | `ArchiveConfig`, `OAuthTokenSet`, `FilePart`, `ServerPart`, `Asset`, ...    | `lib/types.ts` (`UploaderConfig` in bbqs-uploader)  |
 | `apiFetch`, `listedTitle`, `nextPagePath`, `diagnoseCors`                   | `lib/api.ts`                                        |
 | `ApiError`, `friendlyError`                                                 | `lib/errors.ts`                                     |
@@ -44,7 +44,7 @@ npm install @brain-bbqs/ember-client
 - `apiFetch` omits the `Authorization` header when there is no token (clip-extractor's fix), so an
   anonymous call reaches public endpoints as a real anonymous request.
 - `listIncomingDandisets` returns `{ datasets, unverified }` (clip-extractor's shape), so a UI can
-  say "couldn't verify" instead of "you have no datasets" when the admin-check service is down.
+  say "couldn't verify" instead of "you have no datasets" when the list of task force members cannot be read.
   bbqs-uploader destructures `.datasets`.
 - Every hash takes an optional `AbortSignal` (clip-extractor's interruption), read at each 16MB
   chunk boundary. bbqs-uploader's worker pool keeps calling `hashPart` per part and

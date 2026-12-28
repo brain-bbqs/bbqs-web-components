@@ -1,6 +1,6 @@
 import type { ArchiveConfig } from "./types.js";
 import { apiFetch, listedTitle, type DandisetListResponse } from "./api.js";
-import { ADMIN_CHECK_BASE_URL } from "./instances.js";
+import { TASK_FORCE_URL } from "./instances.js";
 
 export interface IncomingDandiset {
   identifier: string;
@@ -11,16 +11,16 @@ export interface IncomingDandiset {
 export interface IncomingDandisetsResult {
   datasets: IncomingDandiset[];
   /**
-   * How many "Incoming: " candidates were dropped because their admin-owner check could not be
-   * completed at all (service down, CORS, network), as opposed to answering "no". Reported so the
-   * UI can say "couldn't verify" instead of the indistinguishable "you have no datasets".
+   * How many "Incoming: " candidates were dropped because their owner check could not be completed at
+   * all (the list of task force members or the owners could not be read), as opposed to answering "no".
+   * Reported so the UI can say "couldn't verify" instead of the indistinguishable "you have no datasets".
    */
   unverified: number;
 }
 
 export interface ListIncomingOptions {
-  /** The admin-check service to ask; overridable for tests. */
-  adminCheckBaseUrl?: string;
+  /** Where the list of task force members is read from; overridable for tests. */
+  taskForceUrl?: string;
   /** Hears about a check that could not complete. Defaults to `console.warn`. */
   onUnverified?: (identifier: string, error: unknown) => void;
 }
@@ -28,36 +28,39 @@ export interface ListIncomingOptions {
 /** The BBQS convention for a lab's staging dataset. */
 export const INCOMING_PREFIX = "Incoming: ";
 
-interface AdminOwnedResponse {
-  adminOwned: boolean;
+/** The members' usernames, lowercased, since GitHub takes a username in any case. Read without the user's
+ * token, which goes to the archive alone. */
+async function readTaskForce(url: string): Promise<Set<string>> {
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error(`Reading the list of task force members failed with HTTP ${resp.status}`);
+  const { members } = (await resp.json()) as { members?: unknown };
+  if (!Array.isArray(members) || !members.length) throw new Error("The list of task force members names nobody");
+  return new Set(members.map((username) => String(username).toLowerCase()));
 }
 
-/**
- * Whether a BBQS/EMBER admin is a listed owner of the given dandiset, per the admin-check service.
- *
- * Deliberately unauthenticated: the service reads the owner list with its own archive credentials,
- * so the signed-in user's access token never leaves the archive and this origin. Don't add an
- * `Authorization` header here without re-reading the apps' SECURITY.md: forwarding a live token to
- * a host these repos don't control is the exact trade this call was rewritten to avoid.
- */
-async function hasAdminOwner(baseUrl: string, identifier: string): Promise<boolean> {
-  const resp = await fetch(`${baseUrl}/admin-owned/${identifier}`);
-  if (!resp.ok) {
-    throw new Error(`GET /admin-owned/${identifier} failed with HTTP ${resp.status}`);
-  }
-  const body = (await resp.json()) as AdminOwnedResponse;
-  return body.adminOwned === true;
+/** Whether a member of the data ingest task force is a listed owner of the given dandiset. The archive tells
+ * a dandiset's owners who the others are, embargoed or not. */
+async function hasTaskForceOwner(
+  cfg: ArchiveConfig,
+  identifier: string,
+  members: Promise<Set<string>>,
+): Promise<boolean> {
+  const [names, owners] = await Promise.all([
+    members,
+    apiFetch<{ username: string }[]>(cfg, `/dandisets/${identifier}/users/`),
+  ]);
+  return owners!.some(({ username }) => names.has(username.toLowerCase()));
 }
 
 /**
  * Dandisets the signed-in user owns whose title starts with "Incoming: " and that are also
- * co-owned by a BBQS/EMBER admin, so an arbitrary DANDI user can't self-provision an "Incoming: "
- * dataset to use these tools unsupervised. page_size=1000 is the archive's max page size and
+ * co-owned by a member of the data ingest task force, so an arbitrary DANDI user can't self-provision
+ * an "Incoming: " dataset to use these tools unsupervised. page_size=1000 is the archive's max page size and
  * comfortably covers any one user's owned dandisets, so further pages are never followed.
  */
 export async function listIncomingDandisets(
   cfg: ArchiveConfig,
-  { adminCheckBaseUrl = ADMIN_CHECK_BASE_URL, onUnverified = warnUnverified }: ListIncomingOptions = {},
+  { taskForceUrl = TASK_FORCE_URL, onUnverified = warnUnverified }: ListIncomingOptions = {},
 ): Promise<IncomingDandisetsResult> {
   const resp = await apiFetch<DandisetListResponse>(cfg, "/dandisets/?user=me&embargoed=true&page_size=1000");
   const candidates = (resp?.results ?? [])
@@ -69,11 +72,13 @@ export async function listIncomingDandisets(
     .filter((d) => d.title.startsWith(INCOMING_PREFIX));
 
   // Fail closed: a dandiset whose owner list can't be confirmed is excluded rather than shown.
-  // null (the check never completed) is tracked apart from false (it completed and said no), so a
-  // service outage doesn't masquerade as "you own no incoming datasets".
+  // null (the check never completed) is tracked apart from false (it completed and said no), so an
+  // outage doesn't masquerade as "you own no incoming datasets".
+  if (!candidates.length) return { datasets: [], unverified: 0 };
+  const members = readTaskForce(taskForceUrl);
   const checks = await Promise.all(
     candidates.map((d) =>
-      hasAdminOwner(adminCheckBaseUrl, d.identifier).catch((e: unknown) => {
+      hasTaskForceOwner(cfg, d.identifier, members).catch((e: unknown) => {
         onUnverified(d.identifier, e);
         return null;
       }),
@@ -87,5 +92,5 @@ export async function listIncomingDandisets(
 }
 
 function warnUnverified(identifier: string, e: unknown): void {
-  console.warn(`Could not verify admin ownership of dandiset ${identifier}:`, e);
+  console.warn(`Could not verify the owners of dandiset ${identifier}:`, e);
 }

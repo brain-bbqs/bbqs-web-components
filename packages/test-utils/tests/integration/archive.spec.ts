@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN_CHECK_BASE_URL, EMBER_INSTANCE } from "@brain-bbqs/ember-client";
-import { seedSignedIn, seedTheme, stubIdentity } from "../../src/playwright/index.js";
+import { EMBER_INSTANCE, TASK_FORCE_URL } from "@brain-bbqs/ember-client";
+import { seedSignedIn, seedTheme, stubIdentity, stubTaskForceCheck } from "../../src/playwright/index.js";
 
 const SETTINGS_KEY = "test-app.settings.v1";
 const THEME_KEY = "test-app.theme";
@@ -50,7 +50,7 @@ test.describe("seedSignedIn", () => {
     expect(out.settings).toBe(JSON.stringify({ dandisetId: "000999" }));
   });
 
-  test("mocks the dataset listing, the draft metadata and the admin check", async ({ page }) => {
+  test("mocks the dataset listing, the draft metadata and the owner check", async ({ page }) => {
     await seedSignedIn(page, {
       storageKey: SETTINGS_KEY,
       identifier: "000777",
@@ -71,17 +71,19 @@ test.describe("seedSignedIn", () => {
       name: "Incoming: Seeded",
       description: "A test dataset.",
     });
-    expect(await fetchJson(page, `${ADMIN_CHECK_BASE_URL}/admin-owned/000777`)).toEqual({ adminOwned: true });
+    expect(await fetchJson(page, TASK_FORCE_URL)).toEqual({ members: ["test-member"] });
+    expect(await fetchJson(page, `${EMBER_INSTANCE.api}/dandisets/000777/users/`)).toEqual([
+      { username: "test-user" },
+      { username: "test-member" },
+    ]);
   });
 
   test("lets a spec override any stubbed call by registering its own route afterwards", async ({ page }) => {
     await seedSignedIn(page, { storageKey: SETTINGS_KEY });
-    await page.route(`${ADMIN_CHECK_BASE_URL}/admin-owned/000123`, (route) =>
-      route.fulfill({ json: { adminOwned: false } }),
-    );
+    await stubTaskForceCheck(page, "000123", false);
     await stubIdentity(page, { username: "ada", name: "Ada Lovelace" });
     await openApp(page);
-    expect(await fetchJson(page, `${ADMIN_CHECK_BASE_URL}/admin-owned/000123`)).toEqual({ adminOwned: false });
+    expect(await fetchJson(page, `${EMBER_INSTANCE.api}/dandisets/000123/users/`)).toEqual([{ username: "test-user" }]);
     expect(await fetchJson(page, `${EMBER_INSTANCE.api}/users/me/`)).toEqual({ username: "ada", name: "Ada Lovelace" });
   });
 });

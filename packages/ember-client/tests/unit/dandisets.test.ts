@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { INCOMING_PREFIX, listIncomingDandisets } from "../../src/dandisets.js";
-import { ADMIN_CHECK_BASE_URL } from "../../src/instances.js";
+import { TASK_FORCE_URL } from "../../src/instances.js";
 import { cfg, jsonResponse } from "./helpers.js";
 
 interface FakeDandiset {
@@ -10,18 +10,21 @@ interface FakeDandiset {
   embargoed?: boolean;
 }
 
-/** Stubs both calls listIncomingDandisets makes: the archive listing and the admin-check service. */
+/** Stubs what listIncomingDandisets reads: the archive's listing, each dandiset's owners, and the list of
+ * task force members. */
 function stubArchive(
   dandisets: FakeDandiset[],
-  adminOwned: (identifier: string) => boolean | "error",
+  memberOwned: (identifier: string) => boolean | "error",
+  members: Response = jsonResponse({ members: ["A-Member"] }),
 ): ReturnType<typeof vi.fn> {
   const fetchMock = vi.fn((input: string) => {
     const url = String(input);
-    if (url.includes("/admin-owned/")) {
-      const identifier = url.split("/admin-owned/")[1];
-      const owned = adminOwned(identifier);
+    if (url.endsWith("data-ingest-task-force.json")) return Promise.resolve(members);
+    const identifier = /\/dandisets\/(\d+)\/users\/$/.exec(url)?.[1];
+    if (identifier) {
+      const owned = memberOwned(identifier);
       if (owned === "error") return Promise.resolve(jsonResponse({}, false, 500));
-      return Promise.resolve(jsonResponse({ adminOwned: owned }));
+      return Promise.resolve(jsonResponse([{ username: "a-lab" }, ...(owned ? [{ username: "a-member" }] : [])]));
     }
     return Promise.resolve(
       jsonResponse({
@@ -52,7 +55,7 @@ describe("listIncomingDandisets", () => {
     expect((init.headers as Record<string, string>).Authorization).toBe("Bearer tok");
   });
 
-  it("keeps only admin-owned datasets titled 'Incoming: …', sorted by title", async () => {
+  it("keeps only member-owned datasets titled 'Incoming: …', sorted by title", async () => {
     stubArchive(
       [
         { identifier: "000002", title: `${INCOMING_PREFIX}Zebra lab` },
@@ -78,26 +81,58 @@ describe("listIncomingDandisets", () => {
     expect(datasets.map((d) => d.title)).toEqual(["Incoming: Published Title"]);
   });
 
-  it("sends no access token to the admin-check service", async () => {
+  it("sends the access token to the archive alone, not to where the list of task force members is", async () => {
     const fetchMock = stubArchive([{ identifier: "000001", title: "Incoming: Lab A" }], () => true);
     await listIncomingDandisets(cfg);
-    // The service resolves ownership with its own archive credentials, so the user's access token
-    // must never be attached to this cross-origin call.
-    const adminCheckCall = fetchMock.mock.calls.find(([url]) => String(url).includes("/admin-owned/000001"));
-    expect(String(adminCheckCall?.[0])).toBe(`${ADMIN_CHECK_BASE_URL}/admin-owned/000001`);
-    expect(adminCheckCall?.[1]).toBe(undefined);
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit?][];
+    expect(calls.filter(([url]) => url === TASK_FORCE_URL)).toEqual([[TASK_FORCE_URL]]);
+    const owners = calls.find(([url]) => url === "https://api.example.org/api/dandisets/000001/users/");
+    expect((owners?.[1]?.headers as Record<string, string>).Authorization).toBe("Bearer tok");
   });
 
-  it("asks a different admin-check service when told to", async () => {
+  it("reads the list of task force members once however many datasets there are, and not at all for none", async () => {
+    const reads = (mock: ReturnType<typeof vi.fn>): number =>
+      mock.mock.calls.filter(([url]) => String(url) === TASK_FORCE_URL).length;
+    const two = stubArchive(
+      [
+        { identifier: "000001", title: "Incoming: Lab A" },
+        { identifier: "000002", title: "Incoming: Lab B" },
+      ],
+      () => true,
+    );
+    await listIncomingDandisets(cfg);
+    expect(reads(two)).toBe(1);
+    const none = stubArchive([{ identifier: "000003", title: "Something else" }], () => true);
+    await listIncomingDandisets(cfg);
+    expect(reads(none)).toBe(0);
+  });
+
+  it("reads another list when told to", async () => {
     const fetchMock = stubArchive([{ identifier: "000001", title: "Incoming: Lab A" }], () => true);
-    await listIncomingDandisets(cfg, { adminCheckBaseUrl: "https://check.test" });
-    expect(fetchMock.mock.calls.some(([url]) => String(url) === "https://check.test/admin-owned/000001")).toBe(true);
+    await listIncomingDandisets(cfg, { taskForceUrl: "https://lists.test/data-ingest-task-force.json" });
+    expect(fetchMock.mock.calls.some(([url]) => String(url) === "https://lists.test/data-ingest-task-force.json")).toBe(
+      true,
+    );
   });
 
-  it("drops an 'Incoming: ' dataset no admin owns, so it can't be self-provisioned", async () => {
+  it.each([
+    ["cannot be read", jsonResponse({}, false, 503), "Reading the list of task force members failed with HTTP 503"],
+    ["names nobody", jsonResponse({ members: [] }), "The list of task force members names nobody"],
+    ["is not a list", jsonResponse({ members: "a-member" }), "The list of task force members names nobody"],
+  ])(
+    "offers nothing when the list of task force members %s, and reports every dataset as unverified",
+    async (_, members, message) => {
+      stubArchive([{ identifier: "000001", title: "Incoming: Lab A" }], () => true, members);
+      const onUnverified = vi.fn();
+      expect(await listIncomingDandisets(cfg, { onUnverified })).toEqual({ datasets: [], unverified: 1 });
+      expect(onUnverified).toHaveBeenCalledWith("000001", new Error(message));
+    },
+  );
+
+  it("drops an 'Incoming: ' dataset no member owns, so it can't be self-provisioned", async () => {
     stubArchive(
       [
-        { identifier: "000001", title: "Incoming: Admin backed" },
+        { identifier: "000001", title: "Incoming: Member backed" },
         { identifier: "000002", title: "Incoming: Self provisioned" },
       ],
       (identifier) => identifier === "000001",
@@ -108,20 +143,20 @@ describe("listIncomingDandisets", () => {
     expect(unverified).toBe(0);
   });
 
-  it("fails closed when the admin check itself errors, and reports it as unverified", async () => {
+  it("fails closed when a dataset's owners cannot be read, and reports it as unverified", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     stubArchive([{ identifier: "000001", title: "Incoming: Lab A" }], () => "error");
     const { datasets, unverified } = await listIncomingDandisets(cfg);
     expect(datasets).toEqual([]);
     expect(unverified).toBe(1);
-    expect(warn).toHaveBeenCalledWith("Could not verify admin ownership of dandiset 000001:", expect.any(Error));
+    expect(warn).toHaveBeenCalledWith("Could not verify the owners of dandiset 000001:", expect.any(Error));
   });
 
   it("separates a verified dataset from one whose check could not complete, telling the caller which", async () => {
     stubArchive(
       [
         { identifier: "000001", title: "Incoming: Reachable" },
-        { identifier: "000002", title: "Incoming: Service down" },
+        { identifier: "000002", title: "Incoming: Unreachable" },
       ],
       (identifier) => (identifier === "000001" ? true : "error"),
     );
