@@ -24,7 +24,7 @@ function stubArchive(
     if (identifier) {
       const owned = memberOwned(identifier);
       if (owned === "error") return Promise.resolve(jsonResponse({}, false, 500));
-      return Promise.resolve(jsonResponse([{ username: "a-lab" }, ...(owned ? [{ username: "a-member" }] : [])]));
+      return Promise.resolve(jsonResponse([{ username: "a-lab" }, ...(owned ? [{ username: "a-MEMBER" }] : [])]));
     }
     return Promise.resolve(
       jsonResponse({
