@@ -4,6 +4,7 @@ coverage/
 storybook-static/
 test-results/
 playwright-report/
+screenshots/
 package-lock.json
 CHANGELOG.md
 # Edited by hand on GitHub, where nothing formats it; its own test is what an edit has to pass.
