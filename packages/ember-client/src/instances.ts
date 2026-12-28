@@ -7,13 +7,12 @@ export const EMBER_INSTANCE: DandiInstance = {
 };
 
 /**
- * A small companion service (not part of any of these repos) that holds the real BBQS/EMBER admin
- * roster server-side and answers only "yes/no" per dandiset, so the roster itself never ships to
- * the browser. bbqs-uploader introduced it (brain-bbqs/bbqs-uploader#65): hashing a small,
- * semi-public username space client-side does not actually keep it confidential, only a
- * server-side check does.
+ * The members of the data ingest task force, by their EMBER username (which is their GitHub one):
+ * data-ingest-task-force.json at the root of this repository, read off `main` so that a change to it
+ * reaches every deployed app within minutes, with no release. GitHub serves it to any origin.
  */
-export const ADMIN_CHECK_BASE_URL = "https://uploader-codycbakerphd.pythonanywhere.com";
+export const TASK_FORCE_URL =
+  "https://raw.githubusercontent.com/brain-bbqs/bbqs-web-components/main/data-ingest-task-force.json";
 
 // Each app registers its own public (PKCE, no client secret) OAuth2 application on the archive,
 // deliberately kept separate so the tools can be revoked and audited independently. The client id
