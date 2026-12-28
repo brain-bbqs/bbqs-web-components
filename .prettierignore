@@ -4,5 +4,6 @@ coverage/
 storybook-static/
 test-results/
 playwright-report/
+screenshots/
 package-lock.json
 CHANGELOG.md
