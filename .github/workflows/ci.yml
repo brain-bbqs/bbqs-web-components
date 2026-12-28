@@ -92,8 +92,7 @@ jobs:
       - name: Integration tests
         run: npm run test:integration
 
-  # The shared UI shell's stories build cleanly; Chromatic snapshots of them are wired in
-  # chromatic.yml so the token stays out of this workflow.
+  # The shared UI shell's stories build cleanly; their visual snapshots are taken in argos.yml.
   storybook:
     runs-on: ubuntu-latest
     steps:
