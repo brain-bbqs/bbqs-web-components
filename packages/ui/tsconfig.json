@@ -16,6 +16,7 @@
     "storybook",
     "vitest.config.ts",
     "vitest.argos.config.ts",
+    "playwright.config.ts",
     "../../configs/aliases.ts"
   ],
   "references": [

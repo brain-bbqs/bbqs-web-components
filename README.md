@@ -71,7 +71,7 @@ npm run typecheck        # tsc -b over every package
 npm run lint             # the same @brain-bbqs/config/eslint rules the apps use
 npm test                 # every package's unit tests in one vitest run
 npm run test:coverage    # per package, enforcing each package's coverage floor (100% on the TS packages)
-npm run test:integration # @brain-bbqs/test-utils' Playwright specs (PLAYWRIGHT_CHROMIUM_PATH=/path/to/chrome reuses a local browser)
+npm run test:integration # Playwright specs: the test-utils helpers, and the ui stories in a built Storybook (PLAYWRIGHT_CHROMIUM_PATH=/path/to/chrome reuses a local browser)
 npm run test:live        # the live checks of the hosts the packages hard-code (see below)
 npm run build            # dist/ for every package, in dependency order
 npm run storybook        # the ui package's stories
