@@ -47,16 +47,20 @@ Where the apps legitimately differ, a rule reads a custom property with the shar
 fallback. They are not declared in `tokens.css`, so `shell.css` works without it; set one on the
 app's `:root` to change it.
 
-| Knob                        | Sets                                | Default                    | Set by                                                                               |
-| --------------------------- | ----------------------------------- | -------------------------- | ------------------------------------------------------------------------------------ |
-| `--page-max-width`          | `main`'s width cap                  | `860px`                    | clip-extractor `960px`                                                               |
-| `--page-padding`            | `main`'s padding                    | `2rem 1rem 5rem`           | clip-extractor `1.5rem 1rem 3rem`                                                    |
-| `--code-font`               | `<code>`'s font                     | `monospace`                | clip-extractor `var(--mono)`                                                         |
-| `--site-title-size`         | the header's `<h1>`                 | `1.7rem`                   | encoding-helper `2em`                                                                |
-| `--button-primary-disabled` | a disabled `.primary` button's fill | `var(--muted)`             | clip-extractor `var(--accent)`                                                       |
-| `--footer-bar-padding`      | the footer bar's padding            | `0 0.5rem 0.15rem 0.35rem` | clip-extractor `0 0.5rem 0.15rem 0.5rem`, encoding-helper `0 0.75rem 0.35rem 0.5rem` |
-| `--footer-brand-height`     | an uncaptioned footer mark          | `5rem`                     | clip-extractor `4rem`, encoding-helper `60px`                                        |
-| `--whats-new-code-bg`       | a code span's fill in What's New    | `var(--accent-soft)`       | encoding-helper `var(--chip-bg)`                                                     |
+| Knob                              | Sets                                | Default                    | Set by                                                                               |
+| --------------------------------- | ----------------------------------- | -------------------------- | ------------------------------------------------------------------------------------ |
+| `--page-max-width`                | `main`'s width cap                  | `860px`                    | clip-extractor `960px`                                                               |
+| `--page-padding`                  | `main`'s padding                    | `2rem 1rem 5rem`           | clip-extractor `1.5rem 1rem 3rem`                                                    |
+| `--code-font`                     | `<code>`'s font                     | `monospace`                | clip-extractor `var(--mono)`                                                         |
+| `--site-title-size`               | the header's `<h1>`                 | `1.7rem`                   | encoding-helper `2em`                                                                |
+| `--button-primary-disabled`       | a disabled `.primary` button's fill | `var(--muted)`             | clip-extractor `var(--accent)`                                                       |
+| `--footer-bar-padding`            | the footer bar's padding            | `0 0.5rem 0.15rem 0.35rem` | clip-extractor `0 0.5rem 0.15rem 0.5rem`, encoding-helper `0 0.75rem 0.35rem 0.5rem` |
+| `--footer-brand-height`           | an uncaptioned footer mark          | `5rem`                     | clip-extractor `4rem`, encoding-helper `60px`                                        |
+| `--footer-brand-captioned-height` | a captioned mark's artwork          | `2.75rem`                  | no app yet                                                                           |
+| `--footer-brand-opacity`          | every footer mark's opacity         | `0.312`                    | no app yet                                                                           |
+| `--footer-brands-gap`             | the space between the marks         | `0.9rem`                   | no app yet                                                                           |
+| `--footer-brands-max-width`       | the marks' width before they wrap   | `16rem`                    | no app yet                                                                           |
+| `--whats-new-code-bg`             | a code span's fill in What's New    | `var(--accent-soft)`       | encoding-helper `var(--chip-bg)`                                                     |
 
 ### Classes the markup carries
 
@@ -97,6 +101,62 @@ it), no `reject` line, the reject line's `rejectId`, and the file `input` placed
 optional emoji or element `icon`, `disabled` and `title`), the `dataKey` the values are written
 under (`data-value` by default, `"src"` for clip-extractor's `data-src`), the `selected` value
 (the first by default, none for `null`), and the `small` and `stackable` variants.
+
+### Footer marks
+
+The footer takes any number of supporting-institution marks, in order. Add one by copying a link in
+`.footer-brands`, or with an entry in `buildPageFooter`'s `brands`:
+
+```ts
+import { buildPageFooter } from "@brain-bbqs/ui";
+import logoA from "./assets/a.png";
+import logoB from "./assets/b.svg";
+import logoBOnDark from "./assets/b-on-dark.svg";
+import logoC from "./assets/c.svg";
+
+buildPageFooter({
+  repoUrl: "https://github.com/brain-bbqs/APP",
+  brands: [
+    // A logo that carries its own name.
+    { href: "https://a.example", label: "Institute A", logoSrc: logoA },
+    // A wordless one: a name set under it, and a file for each theme.
+    {
+      href: "https://b.example",
+      label: "Lab B",
+      logoSrc: { onLight: logoB, onDark: logoBOnDark },
+      caption: "Lab B",
+    },
+    // A wide, pale wordmark, sized and faded on its own.
+    { href: "https://c.example", label: "Center C", logoSrc: logoC, height: "2rem", opacity: 0.5 },
+  ],
+});
+```
+
+Import each file, as here, rather than naming its path in a string: Vite rewrites an import to the
+built file's URL, but leaves a string alone, so the built app would ask for a file it does not have.
+
+`height` and `opacity` set `--footer-brand-height` (`--footer-brand-captioned-height` with a caption)
+and `--footer-brand-opacity` on that link alone. With the pasted fragment, give the link a class of
+the app's own and set them there:
+
+```css
+.center-c-brand {
+  --footer-brand-height: 2rem;
+  --footer-brand-opacity: 0.5;
+}
+```
+
+An app's own rules on `.footer-brand-link.captioned`, such as clip-extractor's Talmo Lab lockup,
+override these knobs on every captioned mark. Scope such rules to a class on the one link they are
+for before sizing or fading another captioned mark.
+
+A wide wordmark wants a smaller height, since one mark on its own does not wrap: 2rem draws a 4:1
+logo 8rem wide. Above 1400px, where the bar is fixed, the row wraps at `--footer-brands-max-width`:
+its 16rem fits beside the default 860px page column, and an app with a wider column sets a smaller
+one before adding a third mark (13rem for clip-extractor's 960px). From 1400px down the bar is in
+the page's flow, and the row is centered and may take the full width. An app that unfixes its bar at
+a wider width than that repeats `.footer-brands { justify-content: center; max-width: none; }` in its
+own media query.
 
 ## Behaviour
 

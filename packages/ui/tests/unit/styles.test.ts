@@ -93,4 +93,24 @@ describe("shell.css", () => {
     const accountOnly = ["--ember-red", "--ember-red-hover", "--shadow"];
     expect(bare.filter((t) => !encodingHelperPalette.includes(t) && !accountOnly.includes(t))).toEqual([]);
   });
+
+  it("reads each footer mark knob with the size, fade or gap the marks had before it as its default", () => {
+    const css = withoutComments(sheet("shell.css"));
+    expect(block(css, ".footer-brand-link")).toContain("opacity: var(--footer-brand-opacity, 0.312)");
+    expect(block(css, ".footer-brand-logo")).toContain("height: var(--footer-brand-height, 5rem)");
+    expect(block(css, ".footer-brand-link.captioned .footer-brand-logo")).toEqual([
+      "height: var(--footer-brand-captioned-height, 2.75rem)",
+    ]);
+    expect(block(css, ".footer-brands")).toContain("gap: var(--footer-brands-gap, 0.9rem)");
+  });
+
+  it("wraps the footer marks toward their corner, and centers them uncapped once the bar is in the flow", () => {
+    const css = withoutComments(sheet("shell.css"));
+    const fixed = block(css, ".footer-brands");
+    expect(fixed).toContain("flex-wrap: wrap");
+    expect(fixed).toContain("justify-content: flex-end");
+    expect(fixed).toContain("max-width: var(--footer-brands-max-width, 16rem)");
+    const narrow = css.slice(css.indexOf("@media (max-width: 1400px)"));
+    expect(block(narrow, ".footer-brands")).toEqual(["justify-content: center", "max-width: none"]);
+  });
 });

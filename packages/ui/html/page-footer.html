@@ -1,5 +1,12 @@
 <!-- Fixed bottom bar. Replace the repository URL and the brand marks with the app's own; same
-     structure buildPageFooter() produces. -->
+     structure buildPageFooter() produces.
+
+     To add a mark, copy a link in .footer-brands: the captioned one for a wordless logo (drop its
+     second image, and on-light, if one file reads on both themes), the plain one for a logo that
+     carries its own name. To size or fade a single mark, give its link a class of the app's own and
+     set the knobs there, in the app's stylesheet:
+       .example-brand { --footer-brand-height: 2.5rem; --footer-brand-opacity: 0.5; }
+     A captioned mark's height is --footer-brand-captioned-height instead. -->
 <div class="page-footer-bar">
   <div class="footer-left">
     <div class="footer-row">
