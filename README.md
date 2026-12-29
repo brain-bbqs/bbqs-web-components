@@ -81,13 +81,26 @@ npm run storybook        # the ui package's stories
 
 `pre-commit` runs prettier, eslint, codespell and the REUSE check, as in the apps.
 
+## The data ingest task force
+
+[`data-ingest-task-force.json`](data-ingest-task-force.json) names the task force's members by GitHub
+username, which is also their EMBER one. The apps offer a lab's "Incoming: " dataset as an upload
+destination only if one of them is among its owners.
+
+To change it, open the file on GitHub, press the pencil, add or remove a line and propose the change. Once
+that is merged, the deployed apps follow within about five minutes, with no release.
+
+- Copy a username from the person's GitHub profile: the tests catch a malformed one, not a wrong one.
+- Removing somebody hides every "Incoming: " dataset they were the only member to own, so add another
+  member to its owners first.
+
 ## Daily live checks
 
 `npm run test:live` checks that the hosts `@brain-bbqs/ember-client` hard-codes still answer the
 deployed apps the way the client calls them: the archive's web UI and sign-in page, and, from each
 app's origin, an anonymous API call, the preflight a signed-in call sends, the sign-in token
-exchange and the admin-check service. It runs against the live services rather than the stubs the
-unit tests use, sending each cross-origin request with the app's origin, so a CORS allowlist that
+exchange and the list of task force members. It runs against the live services rather than the stubs
+the unit tests use, sending each cross-origin request with the app's origin, so a CORS allowlist that
 drops an app fails it too.
 
 ## Releasing

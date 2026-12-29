@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { apiFetch, type DandisetListResponse } from "../../src/api.js";
-import { ADMIN_CHECK_BASE_URL, EMBER_INSTANCE } from "../../src/instances.js";
+import { TASK_FORCE_URL, EMBER_INSTANCE } from "../../src/instances.js";
 import { resolveConfig } from "../../src/settings.js";
 
 // Whether the hosts this package hard-codes still answer the apps the way the client calls them,
@@ -16,23 +15,8 @@ const APP_ORIGINS = ["https://clip-extractor.brain-bbqs.org", "https://upload.br
 
 const cfg = resolveConfig({ dandisetId: "" });
 
-/** Memoizes a read across the tests below, forgetting a failed one so a retry reads again. */
-function shared<T>(load: () => Promise<T>): () => Promise<T> {
-  let pending: Promise<T> | null = null;
-  return () =>
-    (pending ??= load().catch((e: unknown) => {
-      pending = null;
-      throw e;
-    }));
-}
-
-/** Any one dandiset the archive lists anonymously, to put a real identifier to the admin check. */
-const someDandisetId = shared(async () => {
-  const listing = await apiFetch<DandisetListResponse>(cfg, "/dandisets/?page_size=1");
-  const identifier = listing?.results?.[0]?.identifier;
-  if (!identifier) throw new Error("The archive listed no dandisets.");
-  return identifier;
-});
+/** The list the apps read, or on a pull request that branch's own copy, which `main` may not have yet. */
+const taskForceUrl = TASK_FORCE_URL.replace("/main/", `/${process.env.GITHUB_HEAD_REF || "main"}/`);
 
 describe("EMBER, as @brain-bbqs/ember-client reaches it", () => {
   it("serves the archive's web UI the apps link to", async () => {
@@ -84,14 +68,11 @@ describe("EMBER, as @brain-bbqs/ember-client reaches it", () => {
       expect(await resp.json()).toHaveProperty("error");
     });
 
-    it("answers the admin-check service", async () => {
-      const resp = await fetch(`${ADMIN_CHECK_BASE_URL}/admin-owned/${await someDandisetId()}`, {
-        headers: { Origin: origin },
-      });
+    it("serves the list of task force members", async () => {
+      const resp = await fetch(taskForceUrl, { headers: { Origin: origin } });
       expect(resp.status).toBe(200);
       expect(resp.headers.get("access-control-allow-origin")).toBeOneOf(["*", origin]);
-      const body = (await resp.json()) as { adminOwned?: unknown };
-      expect(typeof body.adminOwned).toBe("boolean");
+      expect(((await resp.json()) as { members?: unknown }).members).toBeInstanceOf(Array);
     });
   });
 });

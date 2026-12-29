@@ -74,7 +74,7 @@ What the table does not show, learned adopting it in all three apps and the web-
 | `lib/types.ts`: archive and upload types                                                                   | `ArchiveConfig`, `OAuthTokenSet`, `FilePart`, `ServerPart`, `UploadInitResponse`, `CompletedPart`, `Asset` from ember-client                            |
 | `tests/integration/layout.ts`                                                                              | `@brain-bbqs/test-utils/playwright`                                                                                                                     |
 | `tests/chromatic/app.chromatic.test.ts` loop                                                               | `forEachViewport(test, "Main page - default (no video loaded)", ...)`                                                                                   |
-| the sign-in half of `tests/integration/helpers.ts` (`stubArchive`'s `addInitScript` and admin-check route) | `seedSignedIn(page, { storageKey: STORAGE_KEY, extraSettings: { deliveryMode: "upload" } })`; the S3 and assets routes stay                             |
+| the sign-in half of `tests/integration/helpers.ts` (`stubArchive`'s `addInitScript` and owner-check route) | `seedSignedIn(page, { storageKey: STORAGE_KEY, extraSettings: { deliveryMode: "upload" } })`; the S3 and assets routes stay                             |
 
 ## bbqs-uploader
 

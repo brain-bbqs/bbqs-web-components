@@ -1,4 +1,4 @@
-export { EMBER_INSTANCE, ADMIN_CHECK_BASE_URL } from "./instances.js";
+export { EMBER_INSTANCE, TASK_FORCE_URL } from "./instances.js";
 export type {
   DandiInstance,
   ArchiveConfig,
