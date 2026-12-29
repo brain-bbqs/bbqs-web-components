@@ -69,6 +69,8 @@ function buildFooter(withExtras: boolean, brands = [TALMO_LAB, CON]): HTMLElemen
   return footer;
 }
 
+const WIDE_MODE = { wide: { viewport: 1440 } };
+
 export default {
   title: "Shell/Footer",
 };
@@ -96,8 +98,9 @@ export const SingleMark = {
 export const FourMarksLight = {
   name: "Four marks, two with their own height or opacity (light)",
   // Above the 1400px breakpoint, so the snapshot shows the row wrapped toward its corner. The dark
-  // story keeps Chromatic's own narrower width, where the row is one centered line.
-  parameters: { chromatic: { modes: { wide: { viewport: 1440 } } } },
+  // story keeps the default narrower width, where the row is one centered line. Argos needs its own
+  // copy: with `argos` set in the preview, it does not read Chromatic's modes.
+  parameters: { chromatic: { modes: WIDE_MODE }, argos: { modes: WIDE_MODE } },
   render: () => withTheme("light", () => buildFooter(false, [TALMO_LAB, CON, WIDE_WORDMARK, PALE_MARK])),
 };
 
