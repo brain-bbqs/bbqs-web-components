@@ -32,7 +32,7 @@ configs/
   tsconfig.build.json  project references that build every dist/ in dependency order
   eslint.config.js, prettier.config.js, vitest.config.ts   the root runs of each tool
 .changeset/            pending version bumps (see below)
-skills/                agent skills the apps install with APM (see below)
+skills/                agent skills for the apps (see below)
 ```
 
 The root configs live under `configs/`, as in the apps, and the npm scripts pass them with
@@ -46,15 +46,17 @@ package's `dist/` from its `tsconfig.build.json`, typing cross-package imports f
 
 ## Agent skills
 
-The agent skills every app uses live under `skills/`, one [APM](https://github.com/microsoft/apm) package per skill, as in [con/skills](https://github.com/con/skills):
+The apps' agent skills live under `skills/`, one [APM](https://github.com/microsoft/apm) package per skill, as in [con/skills](https://github.com/con/skills).
+Most of them are for every app to install; `find-reusable-components` compares the apps with each other and is mostly run from here, by asking an agent to follow its `SKILL.md`:
 
-| Skill                                                        | What it covers                                                                          |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| [`frontend-security`](skills/frontend-security/SKILL.md)     | The XSS surface, client-side token storage and CodeQL "clear text storage" alerts       |
-| [`reuse-license-setup`](skills/reuse-license-setup/SKILL.md) | REUSE compliance: `REUSE.toml`, `LICENSES/`, the root `LICENSE` and the pre-commit hook |
-| [`visual-snapshots`](skills/visual-snapshots/SKILL.md)       | Deterministic Chromatic snapshots and the `?test` live injections that reach a state    |
+| Skill                                                                  | What it covers                                                                          |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [`find-reusable-components`](skills/find-reusable-components/SKILL.md) | What the apps carry more than once, or still carry although a package offers it         |
+| [`frontend-security`](skills/frontend-security/SKILL.md)               | The XSS surface, client-side token storage and CodeQL "clear text storage" alerts       |
+| [`reuse-license-setup`](skills/reuse-license-setup/SKILL.md)           | REUSE compliance: `REUSE.toml`, `LICENSES/`, the root `LICENSE` and the pre-commit hook |
+| [`visual-snapshots`](skills/visual-snapshots/SKILL.md)                 | Deterministic Chromatic snapshots and the `?test` live injections that reach a state    |
 
-An app installs each one pinned to a reviewed commit, and commits only `apm.yml` and `apm.lock.yaml`, never the installed copies:
+An app installs the ones it needs, each pinned to a reviewed commit, and commits only `apm.yml` and `apm.lock.yaml`, never the installed copies:
 
 ```sh
 apm install brain-bbqs/bbqs-web-components/skills/frontend-security#<full-commit-SHA>
@@ -79,13 +81,26 @@ npm run storybook        # the ui package's stories
 
 `pre-commit` runs prettier, eslint, codespell and the REUSE check, as in the apps.
 
+## The data ingest task force
+
+[`data-ingest-task-force.json`](data-ingest-task-force.json) names the task force's members by GitHub
+username, which is also their EMBER one. The apps offer a lab's "Incoming: " dataset as an upload
+destination only if one of them is among its owners.
+
+To change it, open the file on GitHub, press the pencil, add or remove a line and propose the change. Once
+that is merged, the deployed apps follow within about five minutes, with no release.
+
+- Copy a username from the person's GitHub profile: the tests catch a malformed one, not a wrong one.
+- Removing somebody hides every "Incoming: " dataset they were the only member to own, so add another
+  member to its owners first.
+
 ## Daily live checks
 
 `npm run test:live` checks that the hosts `@brain-bbqs/ember-client` hard-codes still answer the
 deployed apps the way the client calls them: the archive's web UI and sign-in page, and, from each
 app's origin, an anonymous API call, the preflight a signed-in call sends, the sign-in token
-exchange and the admin-check service. It runs against the live services rather than the stubs the
-unit tests use, sending each cross-origin request with the app's origin, so a CORS allowlist that
+exchange and the list of task force members. It runs against the live services rather than the stubs
+the unit tests use, sending each cross-origin request with the app's origin, so a CORS allowlist that
 drops an app fails it too.
 
 ## Releasing

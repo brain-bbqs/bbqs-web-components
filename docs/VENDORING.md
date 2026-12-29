@@ -58,11 +58,12 @@
    legitimately differ, the rule reads a knob (a custom property with the shared default as its
    fallback) rather than growing an app-specific class.
 
-7. **Storybook and Chromatic per package, not per app.** The ui package's stories are the visual
-   contract for the shell; the apps' Chromatic runs then only need to cover what is theirs.
-   `chromatic.yml` builds the stories without a token and uploads this repository's own commits
-   from a second job that holds the `CHROMATIC_STORYBOOK_PROJECT_TOKEN` secret; `chromatic-publish.yml`
-   uploads a fork's pull request or Dependabot's branch with it, since their runs get no token.
+7. **Storybook and visual snapshots per package, not per app.** The ui package's stories are the visual
+   contract for the shell; the apps' own snapshots then only need to cover what is theirs.
+   `argos.yml` takes a screenshot of every story in Chromium and uploads it to Argos, for `main` and
+   for pull requests that are ready for review, with no project token (Argos's "tokenless
+   authentication"). The Chromatic workflows (`chromatic.yml` and `chromatic-publish.yml`) are kept
+   but switched off while Argos is on trial.
 
 8. **Security guidance stays with the code that stores credentials.** The apps' `SECURITY.md`
    documents the clear-text-storage trade-off; `createArchiveSettingsStore` carries the same

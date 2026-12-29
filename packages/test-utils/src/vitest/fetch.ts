@@ -50,7 +50,7 @@ function matches(route: FetchRoute, url: string, init?: RequestInit): boolean {
  * ```ts
  * const fetchMock = routeFetch([
  *   { match: "/users/me/", respond: jsonResponse({ username: "ada" }) },
- *   { match: /\/admin-owned\//, respond: (url) => jsonResponse({ adminOwned: url.endsWith("000123") }) },
+ *   { match: /\/versions\/draft\/$/, respond: (url) => jsonResponse({ name: url.split("/").at(-4) }) },
  * ]);
  * vi.stubGlobal("fetch", fetchMock);
  * ```

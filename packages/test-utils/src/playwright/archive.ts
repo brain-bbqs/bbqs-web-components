@@ -1,5 +1,5 @@
 import type { Page, Route } from "@playwright/test";
-import { ADMIN_CHECK_BASE_URL, EMBER_INSTANCE } from "@brain-bbqs/ember-client";
+import { TASK_FORCE_URL, EMBER_INSTANCE } from "@brain-bbqs/ember-client";
 
 // Stubs for the archive calls the sign-in flow makes, so a spec can pick straight up at "signed in"
 // instead of driving the real PKCE redirect. Playwright hands each request to the most recently
@@ -19,7 +19,6 @@ export interface SeedSignedInOptions extends StubDandiset {
   extraSettings?: Record<string, unknown>;
   /** The archive's API base; defaults to EMBER's. */
   api?: string;
-  adminCheckBaseUrl?: string;
   /** The draft description the human-subjects gate reads; defaults to an unflagged one. */
   draftDescription?: string;
 }
@@ -42,15 +41,16 @@ export async function stubIncomingDandisets(
   );
 }
 
-/** Mocks the admin-check service's answer for one dataset. */
-export async function stubAdminCheck(
+/** Mocks whether a task force member owns one dataset: the list of task force members, and the dataset's owners. */
+export async function stubTaskForceCheck(
   page: Page,
   identifier = "000123",
-  adminOwned = true,
-  adminCheckBaseUrl: string = ADMIN_CHECK_BASE_URL,
+  memberOwned = true,
+  api: string = EMBER_INSTANCE.api,
 ): Promise<void> {
-  await page.route(`${adminCheckBaseUrl}/admin-owned/${identifier}`, (route: Route) =>
-    route.fulfill({ json: { adminOwned } }),
+  await page.route(TASK_FORCE_URL, (route: Route) => route.fulfill({ json: { members: ["test-member"] } }));
+  await page.route(`${api}/dandisets/${identifier}/users/`, (route: Route) =>
+    route.fulfill({ json: [{ username: "test-user" }, ...(memberOwned ? [{ username: "test-member" }] : [])] }),
   );
 }
 
@@ -78,7 +78,7 @@ export async function stubIdentity(
 /**
  * Seeds an already-signed-in session (stored tokens under the app's settings key) before the
  * page's own script runs, and mocks the calls sign-in fans out to: the incoming-datasets listing,
- * the admin-owner check, and the selected draft's metadata.
+ * the owner check, and the selected draft's metadata.
  */
 export async function seedSignedIn(page: Page, options: SeedSignedInOptions): Promise<void> {
   const {
@@ -88,7 +88,6 @@ export async function seedSignedIn(page: Page, options: SeedSignedInOptions): Pr
     title = "Incoming: Test Lab",
     embargoed = true,
     api = EMBER_INSTANCE.api,
-    adminCheckBaseUrl = ADMIN_CHECK_BASE_URL,
     draftDescription = "A test dataset.",
   } = options;
   await page.addInitScript(
@@ -103,5 +102,5 @@ export async function seedSignedIn(page: Page, options: SeedSignedInOptions): Pr
   );
   await stubIncomingDandisets(page, { identifier, title, embargoed }, api);
   await stubDraftMetadata(page, identifier, { title, description: draftDescription }, api);
-  await stubAdminCheck(page, identifier, true, adminCheckBaseUrl);
+  await stubTaskForceCheck(page, identifier, true, api);
 }

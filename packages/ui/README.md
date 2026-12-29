@@ -234,5 +234,5 @@ node for node, what their old `innerHTML` renderer produced.
 
 ## Storybook
 
-`npm run storybook` here shows every piece in both themes; the stories are what Chromatic
+`npm run storybook` here shows every piece in both themes; the stories are what Argos
 snapshots for this package.
