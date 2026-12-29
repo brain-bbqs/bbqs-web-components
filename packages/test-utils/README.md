@@ -20,12 +20,12 @@ npm install --save-dev @brain-bbqs/test-utils
 
 ## Playwright
 
-| Export                                                                                         | Was                                                                      |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `VIEWPORTS`, `expectNoHorizontalOverflow`                                                      | `tests/integration/layout.ts` (three identical copies)                   |
-| `forEachViewport(test, title, body)`                                                           | the `for (const viewport of VIEWPORTS)` loop in `tests/chromatic/*`      |
-| `seedSignedIn`, `stubIncomingDandisets`, `stubAdminCheck`, `stubDraftMetadata`, `stubIdentity` | `tests/integration/helpers/auth.ts` and the archive half of `helpers.ts` |
-| `seedTheme`                                                                                    | `tests/integration/helpers/theme.ts`                                     |
+| Export                                                                                             | Was                                                                      |
+| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `VIEWPORTS`, `expectNoHorizontalOverflow`                                                          | `tests/integration/layout.ts` (three identical copies)                   |
+| `forEachViewport(test, title, body)`                                                               | the `for (const viewport of VIEWPORTS)` loop in `tests/chromatic/*`      |
+| `seedSignedIn`, `stubIncomingDandisets`, `stubTaskForceCheck`, `stubDraftMetadata`, `stubIdentity` | `tests/integration/helpers/auth.ts` and the archive half of `helpers.ts` |
+| `seedTheme`                                                                                        | `tests/integration/helpers/theme.ts`                                     |
 
 `seedSignedIn` takes the app's settings key rather than importing it, so the package does not
 depend on any app. The Chromatic pattern becomes:

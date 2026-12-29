@@ -5,9 +5,13 @@ name: Chromatic (Storybook)
 # fork's pull request or a branch Dependabot pushed, whose runs get no project token, from
 # `chromatic-publish.yml`, which runs from the default branch.
 
+# Switched off while Argos (argos.yml) is on trial. To switch it back on, replace `workflow_dispatch`
+# with the triggers commented out below it. A run started by hand only builds: `publish` uploads for
+# pushes alone.
 on:
-  push:
-  pull_request:
+  workflow_dispatch:
+  # push:
+  # pull_request:
 
 permissions:
   contents: read
@@ -17,7 +21,7 @@ jobs:
     name: Run Chromatic (Storybook)
     # A branch of this repository is already built on push, so only a fork's pull request is built
     # as one.
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     # Pinned rather than ubuntu-latest: a runner image bump (system fonts, antialiasing,
     # rasterizer) shifts screenshot pixels on its own, with no code change to explain it.
     runs-on: ubuntu-24.04

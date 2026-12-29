@@ -8,8 +8,8 @@ declare global {
   }
 }
 
-/** Opens one story on its own, as Chromatic does, and waits until it is drawn and its play function,
- * if it has one, is done. */
+/** Opens one story on its own, as the visual snapshots do, and waits until it is drawn and its play
+ * function, if it has one, is done. */
 export async function openStory(page: Page, id: string): Promise<void> {
   await page.goto(`/iframe.html?id=${id}&viewMode=story`);
   // Attached rather than visible: a story may draw something the viewport's width hides.

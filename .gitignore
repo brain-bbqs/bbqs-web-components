@@ -4,6 +4,7 @@ coverage/
 storybook-static/
 test-results/
 playwright-report/
+screenshots/
 *.tsbuildinfo
 *.log
 

@@ -3,7 +3,7 @@ import { withCard, withTheme } from "./utils.js";
 
 // The controls with their behaviour attached, for tests/integration to drive: each writes what its
 // callback received into an <output>. They look the same as the stories of the bare controls, which
-// Chromatic already covers, so these are not snapshotted.
+// the visual snapshots already cover, so these are not snapshotted.
 
 function buildOutput(): HTMLOutputElement {
   const output = document.createElement("output");
@@ -53,6 +53,8 @@ function buildWiredSegmented(): HTMLElement {
 
 export default {
   title: "Components/Wired controls",
+  // "!test" keeps them out of the Argos run, which does not read Chromatic's own switch.
+  tags: ["!test"],
   parameters: { chromatic: { disableSnapshot: true } },
 };
 

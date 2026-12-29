@@ -52,4 +52,4 @@ jobs:
           subject: "CI Failure: BBQS Web Components Daily Live Checks"
           to: cody.c.baker.phd@gmail.com
           from: BBQS Web Components <bbqs-web-components@users.noreply.github.com>
-          body: "The daily live checks of the EMBER and admin-check services failed, please check the run at ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          body: "The daily live checks of EMBER and the list of task force members failed, please check the run at ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

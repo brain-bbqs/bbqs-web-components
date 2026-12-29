@@ -10,6 +10,7 @@ name: Chromatic publish
 # the baselines to compare against), and the Storybook is the artifact. GitHub reports this run on
 # the default branch, not on the pull request, so it reports its result on the built commit itself.
 
+# Idle while the workflow below is switched off (see its `on:`).
 on:
   workflow_run:
     # Exactly the `name:` value of the build workflow.

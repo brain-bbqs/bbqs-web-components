@@ -174,6 +174,6 @@ node for node, what their old `innerHTML` renderer produced.
 
 ## Storybook
 
-`npm run storybook` here shows every piece in both themes. Chromatic snapshots the stories, except
+`npm run storybook` here shows every piece in both themes. Argos snapshots the stories, except
 "Wired controls", and the specs in `tests/integration/` open them by ID in a real browser
 (`npm run test:integration`), so when a story's ID changes, update the specs that open it.
