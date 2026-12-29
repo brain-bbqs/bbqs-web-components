@@ -1,5 +1,7 @@
 # bbqs-web-components
 
+[![Covered by Argos Visual Testing](https://argos-ci.com/badge-large.svg)](https://argos-ci.com?utm_source=cody-c-baker-ph-d&utm_campaign=oss)
+
 Common components shared across the BBQS companion web apps ([clip-extractor](https://github.com/brain-bbqs/clip-extractor),
 [encoding-helper](https://github.com/brain-bbqs/encoding-helper), [bbqs-uploader](https://github.com/brain-bbqs/bbqs-uploader)),
 kept in one npm-workspaces monorepo and published as independently versioned `@brain-bbqs/*` packages.
