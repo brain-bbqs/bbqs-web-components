@@ -30,7 +30,7 @@
     "clean": "rm -rf packages/*/dist node_modules/.tsbuild coverage"
   },
   "devDependencies": {
-    "@changesets/cli": "^3.0.3",
+    "@changesets/cli": "^3.2.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.48.0",
     "@types/node": "^26.6.3",
